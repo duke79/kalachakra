@@ -15,6 +15,13 @@ from .core.analysis import (
     find_leading_window,
     get_pole_star_history,
 )
+from .core.ephemeris import (
+    all_solar_system_bodies,
+    find_conjunctions,
+    find_eclipses,
+    get_body_position,
+    get_panchang,
+)
 from .core.time import AstroDate
 from .mcp_tools import get_engine, mcp
 from .ws import ws_manager
@@ -143,7 +150,64 @@ def api_sky(
 ) -> dict:
     engine = get_engine()
     date = AstroDate(year=year, month=month, day=day, hour_utc=hour_utc)
-    return engine.full_sky(date, lat=lat, lon=lon, mag_limit=mag_limit)
+    res = engine.full_sky(date, lat=lat, lon=lon, mag_limit=mag_limit)
+    res["bodies"] = all_solar_system_bodies(date, lat=lat, lon=lon)
+    return res
+
+
+@app.get("/api/body")
+def api_body(
+    body: str = Query(..., description="sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu"),
+    year: int = Query(2026),
+    month: int = Query(1),
+    day: int = Query(1),
+    hour_utc: float = Query(0.0),
+    lat: float | None = Query(None),
+    lon: float | None = Query(None),
+) -> dict:
+    try:
+        date = AstroDate(year=year, month=month, day=day, hour_utc=hour_utc)
+        return {
+            "meta": get_engine().time_metadata(date, lat=lat, lon=lon),
+            "body": get_body_position(get_engine(), body, date, lat=lat, lon=lon),
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/analysis/conjunctions")
+def api_conjunctions(
+    body: str = Query(...),
+    target: str = Query(...),
+    start_year: int = Query(-5565),
+    end_year: int = Query(-5555),
+    max_sep_deg: float = Query(5.0, ge=0.1, le=30.0),
+    step_days: int = Query(10, ge=1, le=90),
+) -> dict:
+    try:
+        return find_conjunctions(
+            get_engine(), body, target, start_year, end_year, max_sep_deg=max_sep_deg, step_days=step_days
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/analysis/eclipses")
+def api_eclipses(
+    start_year: int = Query(-5562),
+    end_year: int = Query(-5558),
+) -> dict:
+    return find_eclipses(start_year, end_year)
+
+
+@app.get("/api/panchang")
+def api_panchang(
+    year: int = Query(2026),
+    month: int = Query(1),
+    day: int = Query(1),
+    hour_utc: float = Query(0.0),
+) -> dict:
+    return get_panchang(AstroDate(year=year, month=month, day=day, hour_utc=hour_utc))
 
 
 @app.get("/api/search")

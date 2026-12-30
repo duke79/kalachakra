@@ -24,6 +24,7 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [showSanskrit, setShowSanskrit] = useState(true);
   const [showCardinals, setShowCardinals] = useState(true);
+  const [showBodies, setShowBodies] = useState(true);
 
   const [sky, setSky] = useState<SkyResponse | null>(null);
   const [constellations, setConstellations] = useState<ConstellationLine[]>([]);
@@ -108,13 +109,17 @@ export default function App() {
     [stars, selectedStarId]
   );
 
-  const handleToggle = useCallback((key: 'constellations' | 'grid' | 'labels' | 'sanskrit' | 'cardinals') => {
-    if (key === 'constellations') setShowConstellations((v) => !v);
-    if (key === 'grid') setShowGrid((v) => !v);
-    if (key === 'labels') setShowLabels((v) => !v);
-    if (key === 'sanskrit') setShowSanskrit((v) => !v);
-    if (key === 'cardinals') setShowCardinals((v) => !v);
-  }, []);
+  const handleToggle = useCallback(
+    (key: 'constellations' | 'grid' | 'labels' | 'sanskrit' | 'cardinals' | 'bodies') => {
+      if (key === 'constellations') setShowConstellations((v) => !v);
+      if (key === 'grid') setShowGrid((v) => !v);
+      if (key === 'labels') setShowLabels((v) => !v);
+      if (key === 'sanskrit') setShowSanskrit((v) => !v);
+      if (key === 'cardinals') setShowCardinals((v) => !v);
+      if (key === 'bodies') setShowBodies((v) => !v);
+    },
+    []
+  );
 
   const handlePreset = (p: ClaimPreset) => {
     setYear(p.year);
@@ -145,6 +150,7 @@ export default function App() {
     <div className="relative h-screen w-screen overflow-hidden bg-[#050912]">
       <SkyCanvas
         stars={stars}
+        bodies={sky?.bodies ?? []}
         constellations={constellations}
         cardinals={sky?.cardinals ?? []}
         centerRa={centerRa}
@@ -155,6 +161,7 @@ export default function App() {
         showLabels={showLabels}
         showSanskrit={showSanskrit}
         showCardinals={showCardinals}
+        showBodies={showBodies}
         highlightedIds={highlightedIds}
         selectedStarId={selectedStarId}
         onCenterChange={(ra, dec) => {
@@ -177,6 +184,7 @@ export default function App() {
         showLabels={showLabels}
         showSanskrit={showSanskrit}
         showCardinals={showCardinals}
+        showBodies={showBodies}
         onYearChange={setYear}
         onLatLonChange={(nLat, nLon) => {
           setLat(nLat);

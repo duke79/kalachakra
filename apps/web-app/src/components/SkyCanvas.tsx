@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { CardinalPoint, ConstellationLine, StarRecord } from '@planetarium/shared-types';
+import type { CardinalPoint, ConstellationLine, SolarBodyRecord, StarRecord } from '@planetarium/shared-types';
 import { bvToColor, fovToScale, projectStereo } from '../lib/projection';
 
 interface SkyCanvasProps {
   stars: StarRecord[];
+  bodies: SolarBodyRecord[];
   constellations: ConstellationLine[];
   cardinals: CardinalPoint[];
   centerRa: number;
@@ -14,6 +15,7 @@ interface SkyCanvasProps {
   showLabels: boolean;
   showSanskrit: boolean;
   showCardinals: boolean;
+  showBodies: boolean;
   highlightedIds: Set<number>;
   selectedStarId: number | null;
   onCenterChange: (ra: number, dec: number) => void;
@@ -23,6 +25,7 @@ interface SkyCanvasProps {
 
 export function SkyCanvas({
   stars,
+  bodies,
   constellations,
   cardinals,
   centerRa,
@@ -33,6 +36,7 @@ export function SkyCanvas({
   showLabels,
   showSanskrit,
   showCardinals,
+  showBodies,
   highlightedIds,
   selectedStarId,
   onCenterChange,
@@ -241,6 +245,44 @@ export function SkyCanvas({
         }
       }
 
+      // 5. Solar system bodies (Sun, Moon, planets, Rahu/Ketu)
+      if (showBodies && bodies.length > 0) {
+        ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+        for (const b of bodies) {
+          const p = projectStereo(b.ra, b.dec, centerRa, centerDec, scale, cx, cy);
+          if (!p.visible || p.x < -30 || p.x > width + 30 || p.y < -30 || p.y > height + 30) {
+            continue;
+          }
+          const isNode = b.key === 'rahu' || b.key === 'ketu';
+          const r = b.key === 'sun' ? 9 : b.key === 'moon' ? 7 : isNode ? 4.5 : 4.2;
+
+          if (isNode) {
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.4);
+            glow.addColorStop(0, `${b.color}cc`);
+            glow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = b.color;
+          const label = showSanskrit && b.sanskrit && b.sanskrit !== b.name ? `${b.name} (${b.sanskrit})` : b.name;
+          ctx.fillText(label, p.x + r + 6, p.y);
+        }
+      }
+
       // Subtle crosshair at view center
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       ctx.lineWidth = 1;
@@ -257,6 +299,7 @@ export function SkyCanvas({
     return () => window.removeEventListener('resize', draw);
   }, [
     stars,
+    bodies,
     constellations,
     cardinals,
     centerRa,
@@ -267,6 +310,7 @@ export function SkyCanvas({
     showLabels,
     showSanskrit,
     showCardinals,
+    showBodies,
     highlightedIds,
     selectedStarId,
   ]);

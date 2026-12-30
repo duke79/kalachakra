@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Compass, Grid3x3, Languages, Search, Sparkles, Tag, Wifi, WifiOff } from 'lucide-react';
+import { Compass, Grid3x3, Languages, Orbit, Search, Sparkles, Tag, Wifi, WifiOff } from 'lucide-react';
 import type { StarRecord } from '@planetarium/shared-types';
 import { searchStars } from '../lib/api';
 import { formatYearLabel } from '../lib/projection';
@@ -16,9 +16,10 @@ interface ControlBarProps {
   showLabels: boolean;
   showSanskrit: boolean;
   showCardinals: boolean;
+  showBodies: boolean;
   onYearChange: (year: number) => void;
   onLatLonChange: (lat: number, lon: number) => void;
-  onToggle: (key: 'constellations' | 'grid' | 'labels' | 'sanskrit' | 'cardinals') => void;
+  onToggle: (key: 'constellations' | 'grid' | 'labels' | 'sanskrit' | 'cardinals' | 'bodies') => void;
   onPickStar: (star: Partial<StarRecord> & { id: number; name: string; mag: number }) => void;
 }
 
@@ -34,6 +35,7 @@ export function ControlBar({
   showLabels,
   showSanskrit,
   showCardinals,
+  showBodies,
   onYearChange,
   onLatLonChange,
   onToggle,
@@ -186,6 +188,9 @@ export function ControlBar({
         </ToggleBtn>
         <ToggleBtn active={showCardinals} onClick={() => onToggle('cardinals')} title="Poles / Equinoxes / Solstices">
           <Compass className="h-3.5 w-3.5" />
+        </ToggleBtn>
+        <ToggleBtn active={showBodies} onClick={() => onToggle('bodies')} title="Sun, Moon, Planets & Nodes">
+          <Orbit className="h-3.5 w-3.5" />
         </ToggleBtn>
 
         <div className="hidden md:flex items-center gap-1.5 pl-2 border-l border-slate-800 text-[10px] font-mono text-slate-400">

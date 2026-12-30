@@ -63,9 +63,25 @@ export interface TimeMetadata {
   notes: string[];
 }
 
+export interface SolarBodyRecord {
+  key: string;
+  name: string;
+  sanskrit: string;
+  color: string;
+  mag: number;
+  ra: number;
+  dec: number;
+  elon: number;
+  elat: number;
+  dist_au: number;
+  alt?: number | null;
+  az?: number | null;
+}
+
 export interface SkyResponse {
   meta: TimeMetadata;
   stars: StarRecord[];
+  bodies?: SolarBodyRecord[];
   cardinals: CardinalPoint[];
   star_count: number;
 }

@@ -14,6 +14,12 @@ from .core.analysis import (
     get_pole_star_history as _get_pole_star_history,
 )
 from .core.catalog import get_catalog
+from .core.ephemeris import (
+    find_conjunctions as _find_conjunctions,
+    find_eclipses as _find_eclipses,
+    get_body_position as _get_body_position,
+    get_panchang as _get_panchang,
+)
 from .core.geometry import SkyEngine
 from .core.time import parse_date_input
 from .render_svg import render_sky_svg
@@ -258,3 +264,58 @@ async def set_sky_view(
 
     sent = await ws_manager.broadcast(cmd)
     return json.dumps({"ok": True, "clients_notified": sent, "command": cmd}, indent=2)
+
+
+@mcp.tool()
+def get_planet_position(
+    body: str,
+    date: str,
+    lat: float | None = None,
+    lon: float | None = None,
+) -> str:
+    """Compute Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu, or Ketu position + retrograde flag."""
+    engine = get_engine()
+    d = parse_date_input(date)
+    return json.dumps(
+        {
+            "meta": engine.time_metadata(d, lat=lat, lon=lon),
+            "body": _get_body_position(engine, body, d, lat=lat, lon=lon),
+        },
+        indent=2,
+    )
+
+
+@mcp.tool()
+def find_conjunctions(
+    body: str,
+    target: str,
+    start_year: int,
+    end_year: int,
+    max_sep_deg: float = 5.0,
+    step_days: int = 10,
+) -> str:
+    """Find close approaches between a planet/Sun/Moon and a star (e.g. Saturn vs Rohini) or another body."""
+    return json.dumps(
+        _find_conjunctions(
+            get_engine(),
+            body_a=body,
+            target=target,
+            start_year=start_year,
+            end_year=end_year,
+            max_sep_deg=max_sep_deg,
+            step_days=step_days,
+        ),
+        indent=2,
+    )
+
+
+@mcp.tool()
+def find_eclipses(start_year: int, end_year: int) -> str:
+    """Detect solar and lunar eclipses and short-interval eclipse pairs (<=16 days) across a year range."""
+    return json.dumps(_find_eclipses(start_year, end_year), indent=2)
+
+
+@mcp.tool()
+def get_panchang(date: str) -> str:
+    """Return approximate tithi, paksha, moon/sun nakshatra, and ecliptic longitudes for a date."""
+    return json.dumps(_get_panchang(parse_date_input(date)), indent=2)
