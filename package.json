@@ -1,0 +1,17 @@
+{
+  "name": "planetarium-project",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web-app",
+    "build:web": "npm run build --workspace=apps/web-app",
+    "build": "npm run build:web",
+    "dev:api": "uv run --directory apps/api uvicorn sky_server.main:app --reload --port 8000",
+    "test:api": "uv run --directory apps/api pytest",
+    "catalog:build": "uv run --directory apps/api python ../../scripts/build_catalog.py"
+  }
+}
