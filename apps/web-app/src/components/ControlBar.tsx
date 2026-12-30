@@ -81,7 +81,7 @@ export function ControlBar({
       <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-slate-700/60 bg-slate-950/80 px-3 py-2 backdrop-blur-md shadow-xl">
         <div className="flex items-center gap-2 pr-2 border-r border-slate-800">
           <Sparkles className="h-4 w-4 text-sky-400" />
-          <span className="text-sm font-semibold tracking-tight text-slate-100">Deep-Time Sky</span>
+          <span className="text-sm font-semibold tracking-tight text-slate-100">KalaChakra</span>
         </div>
 
         <div className="flex items-center gap-2">

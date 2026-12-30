@@ -1,6 +1,6 @@
-# Deep-Time Planetarium & Claim Verifier
+# KalaChakra (कालचक्र)
 
-A local full-sky interactive planetarium web app, REST API, and **MCP Streamable HTTP server** built to inspect the night sky across millennia—and objectively test historical archaeoastronomy claims (such as those of Nilesh Nilkanth Oak) with reproducible math.
+A local full-sky interactive deep-time planetarium web app, REST API, and **MCP Streamable HTTP server** built to inspect the night sky across millennia—and objectively test historical archaeoastronomy claims (such as those of Nilesh Nilkanth Oak) with reproducible math.
 
 ## Features
 

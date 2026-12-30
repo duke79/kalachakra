@@ -36,9 +36,9 @@ def get_engine() -> SkyEngine:
 
 
 mcp = MCPServer(
-    name="deep-time-planetarium",
+    name="kalachakra",
     instructions=(
-        "Deep-time planetarium MCP server using Hipparcos bright stars, 3D proper motion, "
+        "KalaChakra deep-time planetarium MCP server using Hipparcos bright stars, 3D proper motion, "
         "and Vondrák–Capitaine–Wallace (2011) long-term precession (±200,000 years). "
         "Supports Western and Sanskrit/Vedic star names (e.g. Arundhati/Alcor, Vasishtha/Mizar, "
         "Abhijit/Vega, Dhruva/Polaris, Rohini/Aldebaran, Pushya/Delta Cnc). "

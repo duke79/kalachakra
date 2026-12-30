@@ -104,7 +104,7 @@ async def lifespan(_app: FastAPI):
         yield
 
 
-app = FastAPI(title="Deep-Time Planetarium & MCP Server", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="KalaChakra — Deep-Time Planetarium & MCP Server", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
